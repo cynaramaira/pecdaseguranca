@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Interativo: A Nova Cara da Segurança Pública</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        jamildo: {
+                            blue: '#024796',
+                            orange: '#f83d03',
+                            dark: '#012a5e',
+                            light: '#e6f0fa'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        barlow: ['"Barlow Condensed"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f3f4f6;
+            height: 100vh;
+        }
+
+        /* Container estrito de 600x600 para Embed com Grade Tática */
+        #infographic-container {
+            width: 600px;
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+            background-color: #012a5e;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #024796 0%, transparent 70%),
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px, 20px 20px;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Barra de rolagem estilizada, visível e forçada */
+        .custom-scrollbar {
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #f83d03 #011c40;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            background-color: #011c40;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 1px solid rgba(255,255,255,0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #f83d03;
+            border-radius: 4px;
+            border: 2px solid #011c40;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #ff5522;
+        }
+
+        /* Animações e Transições */
+        .screen {
+            position: absolute;
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+            transform: translateX(100%);
+            opacity: 0;
+            display: block;
+        }
+
+        .screen.active {
+            transform: translateX(0);
+            opacity: 1;
+            z-index: 10;
+        }
+
+        .screen.home {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .screen.home.inactive {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        /* Efeitos Visuais dos Emojis */
+        .emoji-stage {
+            font-size: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            min-height: 120px;
+            margin: 1rem 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .emoji-item {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0.5;
+            filter: grayscale(100%);
+            transform: scale(0.8);
+        }
+
+        .arrow {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        /* Estados Ativos da Animação (O Clímax) */
+        .revealed .emoji-item {
+            opacity: 1;
+            filter: grayscale(0%);
+            transform: scale(1.1);
+        }
+
+        .revealed .arrow {
+            color: #f83d03;
+            transform: scale(1.2);
+        }
+
+        /* Específicos por Tema */
+        .revealed .money-flow { animation: bounceFlow 1s ease forwards; }
+        .revealed .expand-police { animation: slideIn 0.8s ease forwards; }
+        .revealed .burn-paper { animation: burnAway 0.8s ease forwards; display: none; }
+        .revealed .show-judge { animation: popIn 0.8s ease forwards; }
+        .revealed .lock-bars { animation: slamShut 0.5s ease forwards; }
+        .revealed .balance-scale { animation: balanceIt 1s ease forwards; }
+
+        @keyframes bounceFlow {
+            0% { transform: scale(0.8) translateY(0); }
+            50% { transform: scale(1.2) translateY(-10px); }
+            100% { transform: scale(1.1) translateY(0); }
+        }
+        @keyframes slideIn {
+            0% { transform: translateX(-20px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+        @keyframes slamShut {
+            0% { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+        @keyframes balanceIt {
+            0% { transform: rotate(-15deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Card de Informação */
+        .info-card {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #f83d03;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            max-height: 0;
+            overflow: hidden;
+            padding: 0;
+            margin-top: 0;
+        }
+
+        .revealed + .info-card {
+            transform: translateY(0);
+            opacity: 1;
+            max-height: 1000px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-action {
+            background-color: #f83d03;
+            transition: all 0.3s ease;
+        }
+        .btn-action:hover {
+            background-color: #d63502;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(248, 61, 3, 0.4);
+        }
+        .btn-action.clicked {
+            background-color: #10b981; /* Verde sucesso */
+            pointer-events: none;
+        }
+
+        /* Estilo das Pastas de Arquivo (Gaveta) */
+        .folder-wrapper {
+            cursor: pointer;
+            margin-bottom: 16px;
+            display: block;
+            text-align: left;
+            width: 100%;
+        }
+        .folder-tab {
+            width: 110px;
+            height: 24px;
+            background: #024796;
+            border-radius: 6px 6px 0 0;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-bottom: none;
+            display: flex;
+            align-items: center;
+            padding-left: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            color: rgba(255,255,255,0.8);
+            letter-spacing: 1px;
+            margin-left: 8px;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        .folder-body {
+            background: linear-gradient(180deg, #024796 0%, #01316b 100%);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            padding: 16px;
+            position: relative;
+            z-index: 1;
+            margin-top: -1px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        .folder-wrapper:hover .folder-body {
+            background: linear-gradient(180deg, #035bbd 0%, #024796 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+            border-left: 4px solid #f83d03;
+        }
+        .folder-wrapper:hover .folder-tab {
+            background: #035bbd;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="infographic-container">
+        
+        <!-- Cabeçalho Global -->
+        <header class="absolute top-0 left-0 w-full h-[60px] bg-[#012a5e]/95 backdrop-blur-md flex items-center px-6 justify-between z-50">
+            <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" alt="Blog do Jamildo" class="h-6 object-contain" onerror="this.style.display='none'">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-jamildo-orange bg-white/10 px-3 py-1 rounded-full border border-jamildo-orange/20 shadow-sm flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-jamildo-orange animate-pulse"></span>
+                Painel Legislativo
+            </div>
+        </header>
+
+        <!-- Faixa de Isolamento Tática -->
+        <div class="absolute top-[60px] left-0 w-full h-1.5 z-40" style="background: repeating-linear-gradient(45deg, #f83d03, #f83d03 10px, #012a5e 10px, #012a5e 20px); border-bottom: 1px solid rgba(255,255,255,0.1);"></div>
+
+        <!-- TELA 0: HOME / MENU -->
+        <main id="screen-home" class="screen home px-6 pb-6 pt-[85px] overflow-y-auto custom-scrollbar relative">
+            
+            <!-- Marca d'água Temática -->
+            <div class="absolute inset-0 pointer-events-none flex justify-center items-center opacity-[0.03] z-0 overflow-hidden">
+                <span style="font-size: 350px; transform: rotate(-10deg);">⚖️</span>
+            </div>
+
+            <div class="relative z-10">
+                
+                <!-- HERO SECTION COM ESTATÍSTICAS E GRÁFICOS -->
+                <div class="mb-6">
+                    <!-- Badge Aprovada -->
+                    <div class="inline-flex items-center gap-1.5 bg-jamildo-orange/15 border border-jamildo-orange/40 rounded px-2.5 py-1 text-[11px] uppercase tracking-widest text-[#ff7a52] mb-3 font-barlow font-bold">
+                        <span class="w-1.5 h-1.5 bg-jamildo-orange rounded-full animate-pulse"></span>
+                        Aprovada em 04/03/2026
+                    </div>
+
+                    <div class="flex justify-between items-end mb-4">
+                        <h1 class="text-4xl font-black leading-[0.95] tracking-tight text-white drop-shadow-md font-barlow uppercase">
+                            PEC DA<br><span class="text-jamildo-orange">SEGURANÇA</span><br>PÚBLICA
+                        </h1>
+                        
+                        <div class="flex gap-2 shrink-0">
+                            <div class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-center backdrop-blur-sm shadow-lg">
+                                <div class="text-2xl font-black text-jamildo-orange leading-none font-barlow">461</div>
+                                <div class="text-[9px] text-white/50 uppercase tracking-widest mt-1 font-bold font-barlow">A Favor</div>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-center backdrop-blur-sm shadow-lg">
+                                <div class="text-2xl font-black text-jamildo-orange leading-none font-barlow">14</div>
+                                <div class="text-[9px] text-white/50 uppercase tracking-widest mt-1 font-bold font-barlow">Contra</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VOTE BAR -->
+                    <div class="bg-black/30 p-3 rounded-xl border border-white/5 shadow-inner">
+                        <div class="h-6 bg-[#011c40] rounded flex overflow-hidden relative border border-black/20">
+                            <div class="h-full bg-gradient-to-r from-jamildo-orange to-[#ff6033] flex items-center justify-end pr-3 transition-all duration-[1500ms] ease-out w-0 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.2)]" id="voteBar">
+                                <span class="text-[12px] font-black text-white shadow-sm whitespace-nowrap font-barlow tracking-wider">461 VOTOS (97%)</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-white/50 mt-2 font-bold px-1 font-barlow tracking-wide uppercase">
+                            <span class="text-jamildo-orange">✓ 461 A FAVOR</span>
+                            <span>✗ 14 CONTRA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-[13px] text-blue-100 mb-6 font-medium border-l-2 border-jamildo-orange pl-3 leading-relaxed">A Câmara aprovou o Sistema Único de Segurança Pública (SUSP). Acesse os arquivos abaixo para entender as principais alterações estruturais.</p>
+
+                <div class="flex flex-col pb-24">
+                    <!-- Pasta 01 -->
+                    <button onclick="openScreen('screen-1')" class="folder-wrapper group">
+                        <div class="folder-tab">ARQUIVO 01</div>
+                        <div class="folder-body">
+                            <div class="bg-black/30 border border-white/5 w-12 h-12 rounded-full flex items-center justify-center text-2xl mr-4 shadow-inner shrink-0 group-hover:scale-110 transition-transform">💰</div>
+                            <div class="flex-1 mt-1">
+                                <span class="block font-bold text-white text-[16px]">O Cofre e as Apostas</span>
+                                <span class="block text-[12px] text-blue-200 mt-0.5">Dinheiro das "bets" e fundos</span>
+                            </div>
+                            <span class="text-jamildo-orange opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-xl font-bold">➔</span>
+                        </div>
+                    </button>
+
+                    <!-- Pasta 02 -->
+                    <button onclick="openScreen('screen-2')" class="folder-wrapper group">
+                        <div class="folder-tab">ARQUIVO 02</div>
+                        <div class="folder-body">
+                            <div class="bg-black/30 border border-white/5 w-12 h-12 rounded-full flex items-center justify-center text-2xl mr-4 shadow-inner shrink-0 group-hover:scale-110 transition-transform">🚓</div>
+                            <div class="flex-1 mt-1">
+                                <span class="block font-bold text-white text-[16px]">Expansão das Polícias</span>
+                                <span class="block text-[12px] text-blue-200 mt-0.5">Polícia Municipal e novos poderes</span>
+                            </div>
+                            <span class="text-jamildo-orange opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-xl font-bold">➔</span>
+                        </div>
+                    </button>
+
+                    <!-- Pasta 03 -->
+                    <button onclick="openScreen('screen-3')" class="folder-wrapper group">
+                        <div class="folder-tab">ARQUIVO 03</div>
+                        <div class="folder-body">
+                            <div class="bg-black/30 border border-white/5 w-12 h-12 rounded-full flex items-center justify-center text-2xl mr-4 shadow-inner shrink-0 group-hover:scale-110 transition-transform">📝</div>
+                            <div class="flex-1 mt-1">
+                                <span class="block font-bold text-white text-[16px]">Menos Burocracia</span>
+                                <span class="block text-[12px] text-blue-200 mt-0.5">TCO direto pela PM</span>
+                            </div>
+                            <span class="text-jamildo-orange opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-xl font-bold">➔</span>
+                        </div>
+                    </button>
+
+                    <!-- Pasta 04 -->
+                    <button onclick="openScreen('screen-4')" class="folder-wrapper group">
+                        <div class="folder-tab">ARQUIVO 04</div>
+                        <div class="folder-body">
+                            <div class="bg-black/30 border border-white/5 w-12 h-12 rounded-full flex items-center justify-center text-2xl mr-4 shadow-inner shrink-0 group-hover:scale-110 transition-transform">⛓️</div>
+                            <div class="flex-1 mt-1">
+                                <span class="block font-bold text-white text-[16px]">Rigor Penal</span>
+                                <span class="block text-[12px] text-blue-200 mt-0.5">Tolerância zero com facções</span>
+                            </div>
+                            <span class="text-jamildo-orange opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-xl font-bold">➔</span>
+                        </div>
+                    </button>
+
+                    <!-- Pasta 05 -->
+                    <button onclick="openScreen('screen-5')" class="folder-wrapper group">
+                        <div class="folder-tab">ARQUIVO 05</div>
+                        <div class="folder-body">
+                            <div class="bg-black/30 border border-white/5 w-12 h-12 rounded-full flex items-center justify-center text-2xl mr-4 shadow-inner shrink-0 group-hover:scale-110 transition-transform">⚖️</div>
+                            <div class="flex-1 mt-1">
+                                <span class="block font-bold text-white text-[16px]">O Freio no Judiciário</span>
+                                <span class="block text-[12px] text-blue-200 mt-0.5">Congresso vs. CNJ e CNMP</span>
+                            </div>
+                            <span class="text-jamildo-orange opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-xl font-bold">➔</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- TELA 1: Financiamento -->
+        <main id="screen-1" class="screen px-6 pt-[90px] custom-scrollbar">
+            <button onclick="closeScreens()" class="mb-4 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 text-jamildo-orange hover:text-white transition-colors bg-white/10 px-3 py-1.5 rounded-full w-fit">
+                <span>←</span> Fechar Arquivo
+            </button>
+            <h2 class="text-2xl font-bold mb-1">O Cofre e as Apostas</h2>
+            <p class="text-sm text-blue-200 mb-4">A PEC garante fontes permanentes de dinheiro.</p>
+
+            <div id="stage-1" class="emoji-stage">
+                <span class="emoji-item">🎰</span>
+                <span class="arrow">➔</span>
+                <span class="emoji-item money-flow">🏦</span>
+                <span class="arrow">➔</span>
+                <span class="emoji-item">👮</span>
+            </div>
+
+            <div class="info-card text-sm space-y-3 rounded-r-lg">
+                <p>O texto destina 30% da arrecadação das "bets" para o Fundo Nacional de Segurança Pública e o Funpen. O repasse considera o valor após prêmios e impostos.</p>
+                <p>A transição repassa 10% entre 2026 e 2028. A regra proíbe o governo de usar esse dinheiro em outras áreas ou bloquear os recursos.</p>
+            </div>
+
+            <button id="btn-1" onclick="reveal('stage-1', 'btn-1', 'Recurso Destravado ✓')" class="btn-action w-full py-3 rounded-lg font-bold mt-8 mb-16 text-white shadow-lg shrink-0">
+                Destravar Recurso das Bets
+            </button>
+        </main>
+
+        <!-- TELA 2: Estrutura -->
+        <main id="screen-2" class="screen px-6 pt-[90px] custom-scrollbar">
+            <button onclick="closeScreens()" class="mb-4 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 text-jamildo-orange hover:text-white transition-colors bg-white/10 px-3 py-1.5 rounded-full w-fit">
+                <span>←</span> Fechar Arquivo
+            </button>
+            <h2 class="text-2xl font-bold mb-1">Expansão das Polícias</h2>
+            <p class="text-sm text-blue-200 mb-4">Novas atribuições e criação de forças municipais.</p>
+
+            <div id="stage-2" class="emoji-stage">
+                <span class="emoji-item">👮‍♂️</span>
+                <span class="arrow">+</span>
+                <span class="emoji-item expand-police" style="display:none;">🛤️</span>
+                <span class="arrow expand-police" style="display:none;">+</span>
+                <span class="emoji-item expand-police" style="display:none;">🚤</span>
+            </div>
+
+            <div class="info-card text-sm space-y-3 rounded-r-lg">
+                <p>A Polícia Rodoviária Federal amplia sua atuação para ferrovias e hidrovias federais.</p>
+                <p>A Polícia Federal ganha poder explícito na Constituição para combater milícias e crimes ambientais interestaduais.</p>
+                <p>As prefeituras ganham o direito de criar polícias civis comunitárias. A cidade precisa demonstrar capacidade financeira e aplicar treinamento padronizado.</p>
+            </div>
+
+            <button id="btn-2" onclick="revealPolice('stage-2', 'btn-2', 'Forças Ampliadas ✓')" class="btn-action w-full py-3 rounded-lg font-bold mt-8 mb-16 text-white shadow-lg shrink-0">
+                Ampliar Atuação Policial
+            </button>
+        </main>
+
+        <!-- TELA 3: Burocracia -->
+        <main id="screen-3" class="screen px-6 pt-[90px] custom-scrollbar">
+            <button onclick="closeScreens()" class="mb-4 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 text-jamildo-orange hover:text-white transition-colors bg-white/10 px-3 py-1.5 rounded-full w-fit">
+                <span>←</span> Fechar Arquivo
+            </button>
+            <h2 class="text-2xl font-bold mb-1">Menos Burocracia</h2>
+            <p class="text-sm text-blue-200 mb-4">Fim do deslocamento obrigatório para delegacias.</p>
+
+            <div id="stage-3" class="emoji-stage">
+                <span class="emoji-item" id="paper-emoji">📄</span>
+                <span class="arrow" id="arrow-3">➔</span>
+                <span class="emoji-item show-judge" style="display:none;">⚖️ ✅</span>
+            </div>
+
+            <div class="info-card text-sm space-y-3 rounded-r-lg">
+                <p>A Polícia Militar e a nova Polícia Municipal ganham autorização para registrar o Termo Circunstanciado de Ocorrência (TCO) em crimes leves.</p>
+                <p>O policial envia o documento direto para o juiz. A regra elimina a obrigação de levar a vítima ou o preso para uma delegacia da Polícia Civil nesses casos rápidos.</p>
+            </div>
+
+            <button id="btn-3" onclick="revealBureaucracy('stage-3', 'btn-3', 'Processo Simplificado ✓')" class="btn-action w-full py-3 rounded-lg font-bold mt-8 mb-16 text-white shadow-lg shrink-0">
+                Simplificar Registro
+            </button>
+        </main>
+
+        <!-- TELA 4: Rigor Penal -->
+        <main id="screen-4" class="screen px-6 pt-[90px] custom-scrollbar">
+            <button onclick="closeScreens()" class="mb-4 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 text-jamildo-orange hover:text-white transition-colors bg-white/10 px-3 py-1.5 rounded-full w-fit">
+                <span>←</span> Fechar Arquivo
+            </button>
+            <h2 class="text-2xl font-bold mb-1">Tolerância Zero</h2>
+            <p class="text-sm text-blue-200 mb-4">Regime especial para integrantes de facções.</p>
+
+            <div id="stage-4" class="emoji-stage">
+                <span class="emoji-item">🔫 🚫</span>
+                <span class="arrow">|</span>
+                <span class="emoji-item" id="lock-emoji">🔓</span>
+            </div>
+
+            <div class="info-card text-sm space-y-3 rounded-r-lg">
+                <p>O texto obriga a prisão de líderes de facções em presídios de segurança máxima. A regra acaba com a saída temporária, a progressão de regime e a liberdade provisória para esses criminosos.</p>
+                <p>A Justiça confiscará todo o dinheiro, os carros e os imóveis ligados ao crime organizado. O criminoso não recebe indenização.</p>
+            </div>
+
+            <button id="btn-4" onclick="revealLock('stage-4', 'btn-4', 'Rigor Aplicado ✓')" class="btn-action w-full py-3 rounded-lg font-bold mt-8 mb-16 text-white shadow-lg shrink-0">
+                Trancar Benefícios
+            </button>
+        </main>
+
+        <!-- TELA 5: Judiciário -->
+        <main id="screen-5" class="screen px-6 pt-[90px] custom-scrollbar">
+            <button onclick="closeScreens()" class="mb-4 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 text-jamildo-orange hover:text-white transition-colors bg-white/10 px-3 py-1.5 rounded-full w-fit">
+                <span>←</span> Fechar Arquivo
+            </button>
+            <h2 class="text-2xl font-bold mb-1">O Freio no Judiciário</h2>
+            <p class="text-sm text-blue-200 mb-4">Congresso reage às decisões dos conselhos de Justiça.</p>
+
+            <div id="stage-5" class="emoji-stage">
+                <span class="emoji-item">🏛️</span>
+                <span class="arrow">↔️</span>
+                <span class="emoji-item balance-scale">⚖️</span>
+            </div>
+
+            <div class="info-card text-sm space-y-3 rounded-r-lg">
+                <p>Os deputados e os senadores ganham o poder de anular decisões normativas do CNJ e do CNMP sobre segurança pública e direito penal.</p>
+                <p>O relator afirma a necessidade dessa regra para evitar o excesso de poder desses conselhos. Ele citou as regras sobre audiências de custódia como o principal exemplo.</p>
+            </div>
+
+            <button id="btn-5" onclick="reveal('stage-5', 'btn-5', 'Poderes Equilibrados ✓')" class="btn-action w-full py-3 rounded-lg font-bold mt-8 mb-16 text-white shadow-lg shrink-0">
+                Equilibrar Decisões
+            </button>
+        </main>
+
+    </div>
+
+    <script>
+        // Animação inicial da barra de votos
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const voteBar = document.getElementById('voteBar');
+                if (voteBar) voteBar.style.width = '97%';
+            }, 300);
+        });
+
+        // Navegação entre telas
+        function openScreen(screenId) {
+            document.getElementById('screen-home').classList.add('inactive');
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function closeScreens() {
+            document.getElementById('screen-home').classList.remove('inactive');
+            const screens = document.querySelectorAll('.screen:not(.home)');
+            screens.forEach(s => s.classList.remove('active'));
+        }
+
+        // Funções de Revelação (Clímax Interativo)
+        function reveal(stageId, btnId, newText) {
+            const stage = document.getElementById(stageId);
+            const btn = document.getElementById(btnId);
+            
+            stage.classList.add('revealed');
+            btn.innerHTML = newText;
+            btn.classList.add('clicked');
+            
+            // Foca a rolagem no novo conteúdo revelado
+            setTimeout(() => {
+                const infoCard = stage.nextElementSibling;
+                infoCard.scrollIntoView({ behavior: "smooth", block: "end" });
+            }, 550);
+        }
+
+        function revealPolice(stageId, btnId, newText) {
+            const stage = document.getElementById(stageId);
+            const hiddenElements = stage.querySelectorAll('.expand-police');
+            
+            hiddenElements.forEach(el => el.style.display = 'inline-block');
+            
+            setTimeout(() => {
+                reveal(stageId, btnId, newText);
+            }, 50);
+        }
+
+        function revealBureaucracy(stageId, btnId, newText) {
+            const stage = document.getElementById(stageId);
+            const paper = document.getElementById('paper-emoji');
+            const judge = stage.querySelector('.show-judge');
+            
+            paper.innerHTML = '📄 ❌';
+            setTimeout(() => {
+                judge.style.display = 'inline-block';
+                reveal(stageId, btnId, newText);
+            }, 100);
+        }
+
+        function revealLock(stageId, btnId, newText) {
+            const stage = document.getElementById(stageId);
+            const lock = document.getElementById('lock-emoji');
+            
+            lock.innerHTML = '🔒 🧱';
+            lock.classList.add('lock-bars');
+            
+            reveal(stageId, btnId, newText);
+        }
+    </script>
+</body>
+</html>
